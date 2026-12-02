@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>从 4.2s 到 1.1s：一次真实的首屏性能优化复盘 · ByteNotes</title>
+  <meta name="description" content="通过资源分级、关键渲染路径优化与图片策略调整，把一个中后台首页的 LCP 降低 70% 的完整复盘。" />
+  <link rel="stylesheet" href="../assets/style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="../index.html"><span class="brand-mark">&gt;_</span><span>ByteNotes</span></a>
+      <nav class="nav">
+        <a href="../index.html">首页</a>
+        <a href="../index.html#posts">文章</a>
+        <a class="nav-cta" href="../index.html#posts">全部文章</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="article-hero container">
+      <a class="back-link" href="../index.html#posts">← 返回文章列表</a>
+      <span class="tag">Performance</span>
+      <h1>从 4.2s 到 1.1s：一次真实的首屏性能优化复盘</h1>
+      <div class="article-meta">
+        <span>2026-11-20</span>
+        <span>12 分钟阅读</span>
+        <span>ByteNotes 编辑部</span>
+      </div>
+    </div>
+
+    <article class="article-body container">
+      <p>性能优化最容易变成「凭感觉调参」。这篇复盘记录了我们如何把一个真实项目——一个日均 5 万 UV 的中后台首页——的首屏 LCP 从 4.2 秒降到 1.1 秒。所有改动都对应可测量的指标，而不是玄学。</p>
+
+      <h2>先建立基线，再动手</h2>
+      <p>优化之前，我们先用 Chrome DevTools 和真实用户监控（RUM）采集了一周的数据，得到三个核心指标：</p>
+      <ul>
+        <li><strong>LCP</strong>（最大内容绘制）：4.2s，移动端 4G 网络</li>
+        <li><strong>TBT</strong>（总阻塞时间）：860ms</li>
+        <li><strong>CLS</strong>（累积布局偏移）：0.21</li>
+      </ul>
+      <p>基线数据让我们明确了优先级：LCP 是主要矛盾，而 TBT 和 CLS 属于「顺带一起修」。</p>
+
+      <div class="callout">经验：任何优化都应先准备「改前 / 改后」同一网络、同一设备的对照数据，否则无法判断收益是否真实。</div>
+
+      <h2>第一步：给资源分级</h2>
+      <p>我们把首屏依赖的资源分成三级，并分别采用不同的加载策略：</p>
+      <pre><code>// 关键资源：内联或高优先级预加载
+&lt;link rel="preload" href="/fonts/inter.woff2" as="font" crossorigin /&gt;
+
+// 非关键资源：延迟到空闲时加载
+const idle = window.requestIdleCallback || setTimeout;
+idle(() =&gt; import('./analytics.js'));
+
+// 纯装饰资源：移除或替换为 CSS 渐变</code></pre>
+      <p>仅这一项，就让首屏阻塞资源请求数从 18 个降到了 7 个。</p>
+
+      <h2>第二步：优化关键渲染路径</h2>
+      <p>原页面在 <code>&lt;head&gt;</code> 里同步引入了三个体积巨大的组件库，导致 HTML 解析被长时间阻塞。我们做了两件事：</p>
+      <ol>
+        <li>把非首屏组件改为动态 <code>import()</code>，配合路由级代码分割；</li>
+        <li>将首屏必需的样式提取为内联 critical CSS，其余样式异步加载。</li>
+      </ol>
+      <p>这一步把首次内容绘制（FCP）从 2.6s 拉到了 1.3s，为 LCP 打下了基础。</p>
+
+      <h2>第三步：重新设计图片策略</h2>
+      <p>图片是 LCP 的元凶。原页面首屏有一张 1.8MB 的主视觉图，我们用下面的方式替换：</p>
+      <ul>
+        <li>使用 <code>AVIF</code> + <code>WebP</code> 双格式，配合 <code>&lt;picture&gt;</code> 降级；</li>
+        <li>按容器尺寸生成多档 <code>srcset</code>，移动端不再下载桌面大图；</li>
+        <li>为主视觉设置固定宽高比，消除 CLS。</li>
+      </ul>
+      <pre><code>&lt;picture&gt;
+  &lt;source srcset="hero.avif 1440w, hero@2x.avif 2880w" type="image/avif" /&gt;
+  &lt;source srcset="hero.webp 1440w" type="image/webp" /&gt;
+  &lt;img src="hero.jpg" width="1440" height="720"
+       loading="eager" fetchpriority="high" alt="产品主视觉" /&gt;
+&lt;/picture&gt;</code></pre>
+      <p>图片体积从 1.8MB 降到 210KB，并且首屏大图被正确标记为高优先级。</p>
+
+      <h2>最终结果</h2>
+      <p>完成三步之后，我们在同一网络环境下重新采集了两周数据：</p>
+      <ul>
+        <li>LCP：4.2s → 1.1s（下降约 74%）</li>
+        <li>TBT：860ms → 210ms</li>
+        <li>CLS：0.21 → 0.03</li>
+      </ul>
+
+      <blockquote>性能优化不是一次性任务，而是一套持续运转的度量机制。我们随后把 LCP、TBT、CLS 纳入了 CI 的预算检查，超标即阻断合并。</blockquote>
+
+      <p>如果你的项目也在被首屏性能困扰，不妨先从「资源分级」开始——它往往是投入产出比最高的一步。</p>
+    </article>
+
+    <nav class="article-nav container">
+      <a href="typescript-tips.html">← 上一篇：5 个实用的 TS 技巧</a>
+      <a class="next" href="css-grid-layout.html">下一篇：CSS Grid 实战 →</a>
+    </nav>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>© <span id="year">2026</span> ByteNotes · 用代码记录思考</span>
+      <div class="footer-links"><a href="../index.html">首页</a><a href="../index.html#posts">文章</a></div>
+    </div>
+  </footer>
+  <script src="../assets/app.js"></script>
+</body>
+</html>

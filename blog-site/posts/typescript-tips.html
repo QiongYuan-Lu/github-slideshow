@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>让类型为业务服务：5 个实用的 TS 技巧 · ByteNotes</title>
+  <meta name="description" content="判别联合、模板字面量类型、satisfies 关键字等 5 个实用 TypeScript 技巧，把错误挡在编译期。" />
+  <link rel="stylesheet" href="../assets/style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="../index.html"><span class="brand-mark">&gt;_</span><span>ByteNotes</span></a>
+      <nav class="nav">
+        <a href="../index.html">首页</a>
+        <a href="../index.html#posts">文章</a>
+        <a class="nav-cta" href="../index.html#posts">全部文章</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="article-hero container">
+      <a class="back-link" href="../index.html#posts">← 返回文章列表</a>
+      <span class="tag">TypeScript</span>
+      <h1>让类型为业务服务：5 个实用的 TS 技巧</h1>
+      <div class="article-meta">
+        <span>2026-11-12</span>
+        <span>9 分钟阅读</span>
+        <span>ByteNotes 编辑部</span>
+      </div>
+    </div>
+
+    <article class="article-body container">
+      <p>TypeScript 的价值不在于「写更多类型」，而在于用类型表达业务的约束。下面 5 个技巧，都是我们日常业务代码里反复用到的。</p>
+
+      <h2>1. 判别联合：让状态机不可表达错误</h2>
+      <p>用 <code>status</code> 字段区分不同数据形态，比一堆可选字段安全得多：</p>
+      <pre><code>type RequestState&lt;T&gt; =
+  | { status: 'idle' }
+  | { status: 'loading' }
+  | { status: 'success'; data: T }
+  | { status: 'error'; message: string };
+
+function render(state: RequestState&lt;User&gt;) {
+  switch (state.status) {
+    case 'success': return state.data.name;
+    case 'error':   return state.message;
+    default:        return '';
+  }
+}</code></pre>
+      <p>在 <code>success</code> 分支里，TS 会自动收窄出 <code>data</code>，编译器帮你排除了「成功但没数据」这种非法状态。</p>
+
+      <h2>2. satisfies：既校验又保留字面量</h2>
+      <p>类型注解会拓宽字面量，而 <code>as const</code> 又缺少校验。<code>satisfies</code> 兼顾两者：</p>
+      <pre><code>const routes = {
+  home: '/',
+  posts: '/posts',
+} satisfies Record&lt;string, `/` | `/${string}`&gt;;
+
+// routes.posts 的类型是 '/posts'，而不是 string</code></pre>
+
+      <h2>3. 模板字面量类型：约束字符串格式</h2>
+      <pre><code>type EventName = `on${Capitalize&lt;'click' | 'focus' | 'blur'&gt;}`;
+// 'onClick' | 'onFocus' | 'onBlur'
+
+function on(event: EventName, handler: () =&gt; void) { /* ... */ }
+on('onClick', () =&gt; {});
+on('onHover', () =&gt; {}); // 编译错误</code></pre>
+      <p>对于埋点、事件名、路由名这类有固定格式的字符串，模板字面量类型能在编译期拦截拼写错误。</p>
+
+      <h2>4. 类型守卫函数：把运行时判断变成类型能力</h2>
+      <pre><code>function isUser(value: unknown): value is User {
+  return typeof value === 'object'
+    &amp;&amp; value !== null
+    &amp;&amp; 'id' in value
+    &amp;&amp; 'name' in value;
+}
+
+const data: unknown = JSON.parse(raw);
+if (isUser(data)) {
+  console.log(data.name); // 这里 data 已经是 User
+}</code></pre>
+
+      <h2>5. 用 never 做穷尽性检查</h2>
+      <p>当联合类型新增成员时，穷尽检查能强制你处理新分支：</p>
+      <pre><code>function assertNever(x: never): never {
+  throw new Error('未处理的分支: ' + JSON.stringify(x));
+}
+
+switch (state.status) {
+  case 'idle': /* ... */ break;
+  case 'loading': /* ... */ break;
+  case 'success': /* ... */ break;
+  case 'error': /* ... */ break;
+  default: assertNever(state); // 新增状态会在这里编译报错
+}</code></pre>
+
+      <div class="callout">好类型的标准：读代码的人不需要看实现，就能知道哪些调用是合法的。类型是文档，也是护栏。</div>
+
+      <p>这些技巧并不复杂，关键在于把它们用到业务边界上——表单状态、接口响应、配置表、事件名。用对了地方，类型系统就是你最便宜的测试。</p>
+    </article>
+
+    <nav class="article-nav container">
+      <a href="web-performance.html">← 上一篇：首屏性能优化复盘</a>
+      <a class="next" href="../index.html#posts">返回文章列表 →</a>
+    </nav>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>© <span id="year">2026</span> ByteNotes · 用代码记录思考</span>
+      <div class="footer-links"><a href="../index.html">首页</a><a href="../index.html#posts">文章</a></div>
+    </div>
+  </footer>
+  <script src="../assets/app.js"></script>
+</body>
+</html>
