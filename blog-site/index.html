@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ByteNotes · 前端与工程实践笔记</title>
+  <meta name="description" content="ByteNotes 记录前端工程、性能优化、TypeScript 与电机控制的技术实践。" />
+  <link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-mark">&gt;_</span>
+        <span>ByteNotes</span>
+      </a>
+      <nav class="nav">
+        <a class="active" href="index.html">首页</a>
+        <a class="nav-link-hide" href="#posts">文章</a>
+        <a class="nav-link-hide" href="topics/motor-control.html">电机控制</a>
+        <a class="nav-link-hide" href="#about">关于</a>
+        <a class="nav-cta" href="#posts">开始阅读</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero container">
+      <span class="hero-eyebrow"><span class="dot"></span>前端工程 · 电机控制 · 每周更新</span>
+      <h1>把复杂的知识，写成<br /><span class="grad">可以运行的代码</span>。</h1>
+      <p>这里记录前端架构、性能优化与 TypeScript 的实战经验，也持续跟踪电机控制与机器人驱动的产业方案。少一些空谈，多一些可以落地的方案与代码。</p>
+
+      <div class="hero-stats">
+        <div>
+          <div class="num">6</div>
+          <div class="label">深度文章</div>
+        </div>
+        <div>
+          <div class="num">12k+</div>
+          <div class="label">行示例代码</div>
+        </div>
+        <div>
+          <div class="num">100%</div>
+          <div class="label">可复现</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="container">
+      <a class="featured" href="posts/web-performance.html">
+        <div class="featured-body">
+          <span class="featured-tag">Featured · 性能优化</span>
+          <h3>从 4.2s 到 1.1s：一次真实的首屏性能优化复盘</h3>
+          <p>通过资源分级、关键渲染路径优化与图片策略调整，把一个中后台首页的 LCP 降低了 70% 以上。附完整指标对比与踩坑记录。</p>
+          <div class="featured-meta">
+            <span class="avatar">B</span>
+            <span>ByteNotes 编辑部</span>
+            <span>·</span>
+            <span>12 分钟阅读</span>
+          </div>
+        </div>
+        <div class="featured-art" aria-hidden="true">
+          <code>
+            <span class="k">const</span> lcp = <span class="s">performance</span><br />
+            .getEntriesByType(<span class="s">'largest-contentful-paint'</span>)<br /><br />
+            <span class="k">// 4200ms → 1100ms</span>
+          </code>
+        </div>
+      </a>
+    </section>
+
+    <section class="section container">
+      <div class="topic-band">
+        <div>
+          <span class="kicker">New Topic · 专题</span>
+          <h2>电机控制：从一颗 MCU 到一体化关节</h2>
+          <p>梳理 2025–2026 年电机控制产业方案：TI、ST、Infineon、峰岹、极海等 MCU 厂商，以及 SimpleFOC、ODrive、VESC、MESC、moteus 等开源方案。</p>
+        </div>
+        <a class="btn" href="topics/motor-control.html">进入专题 →</a>
+      </div>
+    </section>
+
+    <section class="section container" id="posts">
+      <div class="section-head">
+        <h2>最新文章</h2>
+        <span class="sub">按主题筛选</span>
+      </div>
+
+      <div class="filters">
+        <button class="filter-btn active" data-filter="all">全部</button>
+        <button class="filter-btn" data-filter="motor">电机控制</button>
+        <button class="filter-btn" data-filter="css">CSS</button>
+        <button class="filter-btn" data-filter="performance">性能</button>
+        <button class="filter-btn" data-filter="typescript">TypeScript</button>
+      </div>
+
+      <div class="post-grid">
+        <a class="post-card" data-tags="motor" href="topics/motor-control.html">
+          <span class="tag">专题</span>
+          <h3>电机控制专题：MCU、开源方案与技术趋势</h3>
+          <p>一张图看懂产业分工，附厂商产品地图、开源方案对比与 2026 技术趋势。</p>
+          <div class="meta"><span>专题主页</span><span>10 min</span></div>
+        </a>
+
+        <a class="post-card" data-tags="motor" href="posts/motor-control-mcu-selection.html">
+          <span class="tag">Motor Control</span>
+          <h3>电机控制 MCU 选型指南：从家电到机器人关节</h3>
+          <p>TI、ST、Infineon、Renesas、NXP 与峰岹、极海、国民技术、GD32 的产品逻辑与选型维度。</p>
+          <div class="meta"><span>2026-12-15</span><span>14 min</span></div>
+        </a>
+
+        <a class="post-card" data-tags="motor" href="posts/open-source-motor-control.html">
+          <span class="tag">Open Source</span>
+          <h3>开源电机控制全景：SimpleFOC、ODrive、VESC、MESC、moteus</h3>
+          <p>五个主流开源项目的定位、硬件门槛与量产注意事项，帮你选对起点。</p>
+          <div class="meta"><span>2026-12-10</span><span>13 min</span></div>
+        </a>
+
+        <a class="post-card" data-tags="motor" href="posts/motor-control-trends-2026.html">
+          <span class="tag">Trends</span>
+          <h3>2026 电机控制技术趋势：全速域无感、GaN 与关节一体化</h3>
+          <p>从算法、功率器件到系统架构，拆解正在改变产品形态的五条技术主线。</p>
+          <div class="meta"><span>2026-12-05</span><span>11 min</span></div>
+        </a>
+
+        <a class="post-card" data-tags="css" href="posts/css-grid-layout.html">
+          <span class="tag">CSS</span>
+          <h3>用 CSS Grid 构建真正自适应的卡片布局</h3>
+          <p>从 auto-fit 与 minmax 讲到 subgrid，彻底告别媒体查询堆出来的响应式布局。</p>
+          <div class="meta"><span>2026-11-28</span><span>8 min</span></div>
+        </a>
+
+        <a class="post-card" data-tags="performance" href="posts/web-performance.html">
+          <span class="tag">Performance</span>
+          <h3>从 4.2s 到 1.1s：一次真实的首屏性能优化复盘</h3>
+          <p>资源分级、关键渲染路径与图片策略，三步把 LCP 降下来，并保持结果可度量。</p>
+          <div class="meta"><span>2026-11-20</span><span>12 min</span></div>
+        </a>
+
+        <a class="post-card" data-tags="typescript" href="posts/typescript-tips.html">
+          <span class="tag">TypeScript</span>
+          <h3>让类型为业务服务：5 个实用的 TS 技巧</h3>
+          <p>判别联合、模板字面量类型、satisfies 关键字……用类型把错误挡在编译期。</p>
+          <div class="meta"><span>2026-11-12</span><span>9 min</span></div>
+        </a>
+      </div>
+    </section>
+
+    <section class="section container" id="about">
+      <div class="about">
+        <div>
+          <h2>关于 ByteNotes</h2>
+          <p>一个有态度的技术博客。我们相信好的技术文章应该像好的代码一样：结构清晰、没有废话、可以直接运行。</p>
+        </div>
+        <a class="btn" href="#posts">浏览全部文章</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>© <span id="year">2026</span> ByteNotes · 用代码记录思考</span>
+      <div class="footer-links">
+        <a href="index.html">首页</a>
+        <a href="#posts">文章</a>
+        <a href="topics/motor-control.html">电机控制</a>
+        <a href="#about">关于</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="assets/app.js"></script>
+</body>
+</html>
