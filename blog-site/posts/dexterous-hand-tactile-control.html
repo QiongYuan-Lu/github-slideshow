@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>触觉与操控：灵巧手的下半场 · ByteNotes</title>
+  <meta name="description" content="拆解灵巧手的六条触觉技术路线、力控闭环、数据采集与 Sim2Real，并给出工程落地清单。" />
+  <link rel="stylesheet" href="../assets/style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="../index.html"><span class="brand-mark">&gt;_</span><span>ByteNotes</span></a>
+      <nav class="nav">
+        <a href="../index.html">首页</a>
+        <a class="nav-link-hide" href="../index.html#posts">文章</a>
+        <a class="nav-link-hide" href="../topics/motor-control.html">电机控制</a>
+        <a class="active" href="../topics/dexterous-hand.html">灵巧手</a>
+        <a class="nav-cta" href="../topics/dexterous-hand.html">专题主页</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="article-hero container">
+      <a class="back-link" href="../topics/dexterous-hand.html">← 返回灵巧手专题</a>
+      <span class="tag">Tactile</span>
+      <h1>触觉与操控：灵巧手的下半场</h1>
+      <div class="article-meta">
+        <span>2026-12-12</span>
+        <span>12 分钟阅读</span>
+        <span>ByteNotes 编辑部</span>
+      </div>
+    </div>
+
+    <article class="article-body container">
+      <div class="toc">
+        <div class="toc-title">本文目录</div>
+        <ol>
+          <li><a href="#why">为什么触觉是分水岭</a></li>
+          <li><a href="#routes">六条触觉技术路线</a></li>
+          <li><a href="#coverage">覆盖率与分辨率</a></li>
+          <li><a href="#control">力控闭环怎么搭</a></li>
+          <li><a href="#data">数据采集与 Sim2Real</a></li>
+          <li><a href="#checklist">工程落地清单</a></li>
+        </ol>
+      </div>
+
+      <p>灵巧手的上半场比的是「能不能动、有几个自由度」；下半场比的是「知不知道自己在碰什么、用了多大力」。当自由度普遍做到 12–20，触觉与力控就成了产品分层的真正依据。</p>
+
+      <h2 id="why">一、为什么触觉是分水岭</h2>
+      <p>没有触觉的手只能「盲抓」：靠视觉估计位置，靠电流估计力矩，遇到滑动、形变或易碎物体就容易失败。触觉提供的是接触瞬间的局部信息——法向力、切向力、接触面积、温度，甚至滑动趋势。这些信息让手能在不增加视觉复杂度的情况下，实现自适应抓握与精细操作。</p>
+      <p>帕西尼在 WRC 2026 的演示很典型：观众把物体递向灵巧手，手根据受力方向与大小判断意图，自动调整力度或松开。这类交互靠的不是更复杂的规划，而是高频触觉反馈闭环。</p>
+
+      <h2 id="routes">二、六条触觉技术路线</h2>
+      <div class="table-scroll">
+        <table class="compare">
+          <thead>
+            <tr><th>路线</th><th>优势</th><th>局限</th><th>成熟度</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>压阻式</td><td>结构简单、成本低、易做大面积阵列</td><td>温漂、迟滞，动态响应一般</td><td>产业化最成熟</td></tr>
+            <tr><td>电容式</td><td>灵敏度高、响应快、功耗低</td><td>易受电磁干扰，需要屏蔽与标定</td><td>较成熟</td></tr>
+            <tr><td>压电式</td><td>动态力与振动检测灵敏</td><td>不适合静态力保持</td><td>特定场景</td></tr>
+            <tr><td>光学 / 视触觉</td><td>可重建接触形状，分辨率高</td><td>体积大、算力与标定成本高</td><td>研究与小批量</td></tr>
+            <tr><td>摩擦电式</td><td>自供电、材料柔韧</td><td>信号处理复杂、稳定性待验证</td><td>早期探索</td></tr>
+            <tr><td>电磁式</td><td>多维力感知、抗干扰强</td><td>结构与解耦复杂</td><td>快速推进</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>国内产业里，压阻式是推进最快的路线，福莱新材是代表厂商；帕西尼走电磁式，把多维触觉做成芯片（GEN4 FUSE），强调从敏感元件到信号处理的闭环。路线没有绝对优劣，关键是和场景匹配：大面积、低成本优先选压阻；高精度多维力优先选电磁或光学。</p>
+
+      <h2 id="coverage">三、覆盖率与分辨率</h2>
+      <p>触觉的第一层竞争是「铺多少」：只在指尖放一个点，还是覆盖指腹、指节、手掌？帕西尼 GMH18 把传感器铺到指甲、指尖、指腹与手掌，属于全域覆盖思路；多数产品仍集中在指尖。</p>
+      <p>第二层竞争是「多细」。北京大学与北京通用人工智能研究院的 F-TAC Hand 在手掌约 70% 面积铺设高分辨率触觉传感器，空间分辨率达到 0.1mm。这个量级已经接近人类指尖的空间辨别能力，足以支撑接触形状重建与滑动检测。</p>
+      <div class="callout">评估触觉时，至少问四个数：覆盖面积占比、空间分辨率、力分辨率、采样率。只报「有触觉」没有意义。</div>
+
+      <h2 id="control">四、力控闭环怎么搭</h2>
+      <p>灵巧手的力控通常分三层：</p>
+      <ol>
+        <li><strong>电流环 / 力矩环：</strong>底层由驱动器完成，带宽最高，但只能估计电机输出，无法知道指尖实际受力；</li>
+        <li><strong>关节阻抗 / 导纳控制：</strong>把位置误差映射为力矩，实现柔顺；对直驱手更自然，对腱绳手需要处理摩擦与间隙；</li>
+        <li><strong>触觉闭环：</strong>用指尖力或触觉阵列反馈修正抓握力，处理滑动、形变与易碎物体。</li>
+      </ol>
+      <p>腱绳手还有一层特殊控制：腱绳张力。张力过高会增加摩擦与磨损，过低则会松脱。把张力传感集成进腱绳本身（例如多功能光纤腱绳）是近年的研究方向，可以在不增加额外传感器的情况下同时获得传力与指尖力信息。</p>
+      <p>硬件层面的「被动顺应」同样重要。CRAFT Hand 把软材料放在关节、刚性材料留在指节，并用滚动接触关节约束运动路径，让冲击被关节吸收，而不是全部传给电机与连杆。这种设计能显著降低力控算法的负担。</p>
+
+      <h2 id="data">五、数据采集与 Sim2Real</h2>
+      <p>灵巧操作的政策学习极度依赖数据。目前主流采集方式有三类：</p>
+      <ul>
+        <li><strong>视觉遥操作：</strong>用单目/多目相机估计人手姿态，重定向到灵巧手。CRAFT 用 FrankMocap 估计手腕、HaMeR 估计手部，配合指数滑动平均降噪，无需数据手套。</li>
+        <li><strong>外骨骼数据手套：</strong>章鱼动力把人类手部运动与触觉直接映射到 OctoH-Hand，强调「数采—孪生—闭环」。</li>
+        <li><strong>仿真合成：</strong>在 MuJoCo 等物理引擎里生成大规模抓取数据，再迁移到真机。</li>
+      </ul>
+      <p>Sim2Real 的难点在于接触与柔性。CRAFT 的做法是不模拟软体物理，而把滚动接触关节近似为旋转关节加等式约束，保留运动学关键特性，牺牲部分接触真实性换取可训练性。这类工程折中，往往比追求「完全真实」更有效。</p>
+      <p>评测方面，Feix 抓握分类的 33 种抓握是一个常用基准。CRAFT 报告在 33/33 种抓握上成功，可以作为「通用性」的参考指标；但真实产品还要看寿命、重复定位精度与售后成本。</p>
+
+      <h2 id="checklist">六、工程落地清单</h2>
+      <ul>
+        <li><strong>触觉：</strong>覆盖面积、分辨率、采样率、标定与温漂补偿是否可量产；</li>
+        <li><strong>力控：</strong>电流环带宽、关节阻抗参数、触觉闭环延迟是否满足任务；</li>
+        <li><strong>传动：</strong>腱绳预紧与蠕变、丝杠效率、减速器背隙是否可测；</li>
+        <li><strong>可靠性：</strong>关节寿命（有厂商标称 100 万次）、跌落与过载保护、可维修性；</li>
+        <li><strong>数据：</strong>是否有 URDF/MuJoCo 模型、遥操作工具链与开放接口；</li>
+        <li><strong>安全：</strong>失电保持、过流/过温保护、碰撞检测与急停。</li>
+      </ul>
+
+      <blockquote>灵巧手的「灵巧」不是自由度堆出来的，而是感知、控制与结构共同作用的结果。触觉决定了它能感知多少，力控决定了它能温柔多少，结构决定了它能活多久。</blockquote>
+
+      <h3>参考来源</h3>
+      <ul>
+        <li><a href="https://arxiv.org/pdf/2603.12120" target="_blank" rel="noopener">CRAFT：硬软混合腱绳灵巧手</a></li>
+        <li><a href="https://paxini.com/cn/dex/gen3" target="_blank" rel="noopener">帕西尼 GMH18 多维触觉灵巧手</a></li>
+        <li><a href="http://finance.cnr.cn/jjgd/20260826/t20260826_527793146.shtml" target="_blank" rel="noopener">央广网：电子皮肤六条技术路径</a></li>
+        <li><a href="http://paper.people.com.cn/rmrb/pc/content/202611/16/content_30191322.html" target="_blank" rel="noopener">人民日报：F-TAC Hand 与 0.1mm 触觉</a></li>
+        <li><a href="https://softrobotics.snu.ac.kr/publications/YiJH_IEEE_TRO_2026.pdf" target="_blank" rel="noopener">多功能光纤腱绳力/触觉传感论文</a></li>
+        <li><a href="https://www.nature.com/articles/s41598-026-63917-x_reference.pdf" target="_blank" rel="noopener">腱绳-连杆混合驱动灵巧手设计</a></li>
+      </ul>
+    </article>
+
+    <nav class="article-nav container">
+      <a href="dexterous-hand-products-2026.html">← 上一篇：产品与厂商全景</a>
+      <a class="next" href="../topics/dexterous-hand.html">返回专题主页 →</a>
+    </nav>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>© <span id="year">2026</span> ByteNotes · 用代码记录思考</span>
+      <div class="footer-links"><a href="../index.html">首页</a><a href="../topics/dexterous-hand.html">灵巧手</a></div>
+    </div>
+  </footer>
+  <script src="../assets/app.js"></script>
+</body>
+</html>

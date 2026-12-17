@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>电机控制专题 · MCU、开源方案与技术趋势 · ByteNotes</title>
+  <meta name="description" content="电机控制专题：梳理 TI、ST、Infineon、峰岹、极海等 MCU 厂商方案，对比 SimpleFOC、ODrive、VESC、MESC、moteus 开源项目，并解读 2026 技术趋势。" />
+  <link rel="stylesheet" href="../assets/style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="../index.html"><span class="brand-mark">&gt;_</span><span>ByteNotes</span></a>
+      <nav class="nav">
+        <a href="../index.html">首页</a>
+        <a class="nav-link-hide" href="../index.html#posts">文章</a>
+        <a class="active" href="motor-control.html">电机控制</a>
+        <a class="nav-link-hide" href="dexterous-hand.html">灵巧手</a>
+        <a class="nav-cta" href="../index.html#posts">全部文章</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hub-hero container">
+      <span class="hero-eyebrow"><span class="dot"></span>专题 · Motor Control 2026</span>
+      <h1>电机控制：从一颗 MCU<br />到一体化关节</h1>
+      <p class="lead">电机控制正在从「家电里的一个功能」变成「机器人、出行工具与工业设备的核心竞争力」。这个专题跟踪 MCU 厂商的最新产品、开源固件生态，以及正在改变系统架构的技术趋势。</p>
+      <div class="hero-stats">
+        <div><div class="num">11</div><div class="label">MCU / SoC 厂商</div></div>
+        <div><div class="num">5</div><div class="label">主流开源方案</div></div>
+        <div><div class="num">6</div><div class="label">技术趋势</div></div>
+      </div>
+    </section>
+
+    <section class="section container">
+      <div class="section-head">
+        <h2>产业全景：三条主线</h2>
+        <span class="sub">成本、性能、集成度</span>
+      </div>
+      <div class="landscape-grid">
+        <div class="landscape-card">
+          <div class="icon">¢</div>
+          <h3>家电与电动工具</h3>
+          <p>核心诉求是低成本、低噪声、高可靠。单芯片 SoC（MCU + 预驱 + 功率级）成为主流，无感 FOC 已是标配，算法固化与参数自整定大幅降低开发门槛。</p>
+          <div class="chips"><span class="chip">单芯片 SoC</span><span class="chip">无感 FOC</span><span class="chip">参数自整定</span></div>
+        </div>
+        <div class="landscape-card">
+          <div class="icon">⌁</div>
+          <h3>工业伺服与机器人</h3>
+          <p>要求高动态响应、高精度与多轴同步。MCU 走向双核异构与硬件加速，编码器接口、EtherCAT、CAN-FD 被集成进芯片，一体化关节模组把驱动、减速器、双编码器装进同一壳体。</p>
+          <div class="chips"><span class="chip">双核异构</span><span class="chip blue">EtherCAT</span><span class="chip blue">一体化关节</span></div>
+        </div>
+        <div class="landscape-card">
+          <div class="icon">⚡</div>
+          <h3>汽车与轻型出行</h3>
+          <p>功能安全（ISO 26262）与高压化是硬约束。车规 MCU 集成模拟前端，SiC/GaN 配合高分辨率 PWM 提升效率与功率密度，48V 与 800V 平台并行推进。</p>
+          <div class="chips"><span class="chip">功能安全</span><span class="chip">SiC / GaN</span><span class="chip">高压平台</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section container" id="mcu">
+      <div class="section-head">
+        <h2>MCU 厂商地图</h2>
+        <span class="sub">代表产品与差异化</span>
+      </div>
+      <div class="table-scroll">
+        <table class="compare">
+          <thead>
+            <tr><th>厂商</th><th>代表产品</th><th>关键特性</th><th>典型场景</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>TI</td>
+              <td><span class="mono">C2000 F28E120SC/SB<br />MSPM0 + DRV</span></td>
+              <td>2025 年推出的 F28E120 系列较上一代 C2000 算力提升约 30%，配套 InstaSPIN FOC 算法；MSPM0 提供低成本 FOC 参考方案。</td>
+              <td>家电、电动工具、PFC</td>
+            </tr>
+            <tr>
+              <td>ST</td>
+              <td><span class="mono">STM32G4<br />X-CUBE-MCSDK 6.x</span></td>
+              <td>G4 系列 170MHz Cortex-M4，带数学加速器与高分辨率定时器；MCSDK 支持 C0/G0/G4/H5 等系列、双电机控制与高灵敏度无感观测器。</td>
+              <td>工业驱动、家电、泵与风机</td>
+            </tr>
+            <tr>
+              <td>Infineon</td>
+              <td><span class="mono">PSOC Control C3 / C1</span></td>
+              <td>C3 基于 Cortex-M33，集成最高 12MSPS SAR ADC 与 CORDIC 加速器，可与 CoolGaN 搭配；C1 面向高性价比 FOC，配套 ModusToolbox Motor Suite。</td>
+              <td>家电、HVAC、电动工具、多电机</td>
+            </tr>
+            <tr>
+              <td>Renesas</td>
+              <td><span class="mono">RA4T1</span></td>
+              <td>Cortex-M33，集成 PWM 定时器与 ADC，支持高频注入（HFI）无感 FOC，适合电动工具等重载场景。</td>
+              <td>电动工具、工业控制</td>
+            </tr>
+            <tr>
+              <td>NXP</td>
+              <td><span class="mono">S32M276</span></td>
+              <td>车规 Cortex-M7 与模拟芯片集成方案，面向 PMSM/BLDC，强调功能安全与系统级集成。</td>
+              <td>汽车泵、风扇、执行器</td>
+            </tr>
+            <tr>
+              <td>Microchip</td>
+              <td><span class="mono">dsPIC33C / PIC32MK</span></td>
+              <td>DSP 内核与电机控制外设组合成熟，配套 MCHV 高压开发板与 FOC 参考代码，生态文档完整。</td>
+              <td>工业、家电、电源</td>
+            </tr>
+            <tr>
+              <td>峰岹 Fortior</td>
+              <td><span class="mono">FU75xx<br />FT8171Q / FU656x</span></td>
+              <td>FU75xx 为 32 位 RISC-V 双核 + 第二代电机控制引擎（ME2），面向伺服与机器人关节；FT8171Q 为三相预驱 ASIC；FU656x 面向高速 BLDC。</td>
+              <td>机器人关节、工业伺服、高速吸尘/风筒</td>
+            </tr>
+            <tr>
+              <td>极海 Geehy</td>
+              <td><span class="mono">G32F031</span></td>
+              <td>G32F0 平台首款电机控制 MCU，64MHz，1.8–5.5V 宽压，64KB Flash / 8KB SRAM，内置 DIV/MULT/CRC 加速单元，支持有感/无感 FOC。</td>
+              <td>家电、电动工具、园林工具</td>
+            </tr>
+            <tr>
+              <td>国民技术</td>
+              <td><span class="mono">N32G033<br />N32H 系列</span></td>
+              <td>N32G033 为 Cortex-M0 64MHz 高集成电控方案；N32H 系列基于 M4/M7，200–600MHz，支持 100ps 高分辨率 PWM，可驱动 SiC/GaN 并运行轻量 ML。</td>
+              <td>家电「电控+」、伺服、机器人</td>
+            </tr>
+            <tr>
+              <td>灵动 MindMotion</td>
+              <td><span class="mono">MM32SPIN</span></td>
+              <td>电机与电源专用产品家族，覆盖专用 MCU、预驱集成 SoC、驱动集成 SoC 三种形态。</td>
+              <td>家电、风机、电动工具</td>
+            </tr>
+            <tr>
+              <td>兆易创新 GD32</td>
+              <td><span class="mono">GD32H75E</span></td>
+              <td>单芯片集成 EtherCAT IP、PHY 与编码器接口，官方称可减少 50%–70% 板级 BOM、缩减 40%–60% PCB 尺寸。</td>
+              <td>人形机器人、多轴运动控制</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p style="color: var(--muted); font-size: 13.5px; margin-top: 14px;">注：表格为公开资料整理，具体型号与参数请以厂商最新数据手册为准。</p>
+    </section>
+
+    <section class="section container" id="open-source">
+      <div class="section-head">
+        <h2>开源方案对比</h2>
+        <span class="sub">从原型到量产</span>
+      </div>
+      <div class="table-scroll">
+        <table class="compare">
+          <thead>
+            <tr><th>项目</th><th>定位</th><th>最新动态</th><th>适合谁</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>SimpleFOC</td>
+              <td>Arduino 生态的轻量 FOC 库</td>
+              <td>v2.4.0 增加电流/电压前馈、重写速度计算，新增 custom 与 angle_nocascade 控制模式；ESP32 侧有 esp_simplefoc 组件跟进。</td>
+              <td>教学、原型、低压 BLDC/步进</td>
+            </tr>
+            <tr>
+              <td>ODrive</td>
+              <td>高性能伺服驱动</td>
+              <td>v3.x 硬件已停产（NRND），固件 0.6.12 仍在维护；新一代 ODrive Pro / S1 / Micro 固件目前不开源，需 NDA 获取。</td>
+              <td>机械臂、CNC、高动态伺服</td>
+            </tr>
+            <tr>
+              <td>VESC</td>
+              <td>开源 ESC 平台</td>
+              <td>VESC Tool 7.00（2026-07）发布，固件运行于 STM32F405，支持 100V / 300A 级硬件与 LispBM 脚本扩展。</td>
+              <td>电动滑板、平衡车、DIY 出行</td>
+            </tr>
+            <tr>
+              <td>MESC</td>
+              <td>低成本 FOC ESC 固件</td>
+              <td>基于 STM32F303，完全开源的 VESC 替代方案，硬件可自行打板与维修。</td>
+              <td>预算敏感的 DIY、教学</td>
+            </tr>
+            <tr>
+              <td>moteus</td>
+              <td>准直驱（QDD）伺服执行器</td>
+              <td>固件 1.0.0 于 2026-05 发布，r5 控制器延续 r4 的电压/电流等级；2026-01 固件将最大调制深度提升约 6%。</td>
+              <td>四足、人形、力控关节</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section container" id="trends">
+      <div class="section-head">
+        <h2>2026 技术趋势</h2>
+        <span class="sub">五条正在发生的主线</span>
+      </div>
+      <div class="trend-grid">
+        <div class="trend-card">
+          <span class="num">TREND 01</span>
+          <h3>无感 FOC 走向全速域</h3>
+          <p>高灵敏度观测器、高频注入（HFI）与磁链观测器组合，正在把无感控制从「中高速可用」推进到零速大扭矩启动。ST MCSDK 6.2 与 Renesas RA4T1 都已把 HFI 作为重点能力。</p>
+        </div>
+        <div class="trend-card">
+          <span class="num">TREND 02</span>
+          <h3>GaN / SiC 与高分辨率 PWM</h3>
+          <p>更高开关频率带来更小电感与更高功率密度。国民技术 N32H 提供 100ps 级 PWM，Infineon 则将 PSOC Control C3 与 CoolGaN 组合，瞄准家电与机器人关节。</p>
+        </div>
+        <div class="trend-card">
+          <span class="num">TREND 03</span>
+          <h3>单芯片集成化</h3>
+          <p>MCU、预驱、功率级、电流采样与保护电路被塞进一颗 SoC。峰岹的 ASIC/SoC、灵动的 MM32SPIN、极海的电机控制 MCU 都在用集成度换 BOM 与板面积。</p>
+        </div>
+        <div class="trend-card">
+          <span class="num">TREND 04</span>
+          <h3>异构计算与电机专用引擎</h3>
+          <p>通用内核负责通信与上层逻辑，专用电机引擎或 CORDIC/数学加速器负责 FOC 实时环路。峰岹 FU75xx 的 RISC-V + ME2 双核是典型代表。</p>
+        </div>
+        <div class="trend-card">
+          <span class="num">TREND 05</span>
+          <h3>机器人关节一体化</h3>
+          <p>2026 被视为人形机器人量产元年，上半身多用谐波关节、下肢多用行星关节；准直驱摆线关节、双编码器与力位混合控制，把驱动、减速、传感、控制装进同一模组。</p>
+        </div>
+        <div class="trend-card">
+          <span class="num">TREND 06</span>
+          <h3>功能安全成为入场券</h3>
+          <p>车规 ISO 26262 与工业 IEC 61508 要求从芯片到固件的全链路安全设计。多电机、多轴系统还需要安全扭矩关断（STO）与故障注入测试。</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section container" id="reading">
+      <div class="section-head">
+        <h2>深度阅读</h2>
+        <span class="sub">3 篇长文</span>
+      </div>
+      <div class="post-grid">
+        <a class="post-card" data-tags="motor" href="../posts/motor-control-mcu-selection.html">
+          <span class="tag">Motor Control</span>
+          <h3>电机控制 MCU 选型指南</h3>
+          <p>从算力、采样、集成度、生态与功能安全五个维度，对比国际与国产厂商。</p>
+          <div class="meta"><span>14 min</span><span>选型</span></div>
+        </a>
+        <a class="post-card" data-tags="motor" href="../posts/open-source-motor-control.html">
+          <span class="tag">Open Source</span>
+          <h3>开源电机控制全景</h3>
+          <p>SimpleFOC、ODrive、VESC、MESC、moteus 的定位差异与量产注意事项。</p>
+          <div class="meta"><span>13 min</span><span>开源</span></div>
+        </a>
+        <a class="post-card" data-tags="motor" href="../posts/motor-control-trends-2026.html">
+          <span class="tag">Trends</span>
+          <h3>2026 电机控制技术趋势</h3>
+          <p>全速域无感、GaN、集成化、异构计算与关节一体化的工程解读。</p>
+          <div class="meta"><span>11 min</span><span>趋势</span></div>
+        </a>
+      </div>
+    </section>
+
+    <section class="section container">
+      <div class="about">
+        <div>
+          <h2>选型速查</h2>
+          <p>家电/工具优先单芯片 SoC；工业伺服看 M4/M7 + EtherCAT；机器人关节看双核 + 双编码器；汽车必须车规；教学原型从 SimpleFOC 起步；高性能开源伺服看 ODrive / moteus；电动出行看 VESC / MESC。</p>
+        </div>
+        <a class="btn" href="../index.html#posts">回到文章列表</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>© <span id="year">2026</span> ByteNotes · 用代码记录思考</span>
+      <div class="footer-links">
+        <a href="../index.html">首页</a>
+        <a href="../index.html#posts">文章</a>
+        <a href="motor-control.html">电机控制</a>
+        <a href="dexterous-hand.html">灵巧手</a>
+      </div>
+    </div>
+  </footer>
+  <script src="../assets/app.js"></script>
+</body>
+</html>

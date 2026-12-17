@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>电机控制 MCU 选型指南：从家电到机器人关节 · ByteNotes</title>
+  <meta name="description" content="从算力、采样、集成度、生态与功能安全五个维度，对比 TI、ST、Infineon、Renesas、NXP 与峰岹、极海、国民技术、GD32 的电机控制 MCU 方案。" />
+  <link rel="stylesheet" href="../assets/style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="../index.html"><span class="brand-mark">&gt;_</span><span>ByteNotes</span></a>
+      <nav class="nav">
+        <a href="../index.html">首页</a>
+        <a class="nav-link-hide" href="../index.html#posts">文章</a>
+        <a class="nav-link-hide" href="../topics/motor-control.html">电机控制</a>
+        <a class="nav-cta" href="../topics/motor-control.html">专题主页</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="article-hero container">
+      <a class="back-link" href="../topics/motor-control.html">← 返回电机控制专题</a>
+      <span class="tag">Motor Control</span>
+      <h1>电机控制 MCU 选型指南：从家电到机器人关节</h1>
+      <div class="article-meta">
+        <span>2026-12-15</span>
+        <span>14 分钟阅读</span>
+        <span>ByteNotes 编辑部</span>
+      </div>
+    </div>
+
+    <article class="article-body container">
+      <div class="toc">
+        <div class="toc-title">本文目录</div>
+        <ol>
+          <li><a href="#criteria">选型先看五个维度</a></li>
+          <li><a href="#global">国际厂商：从实时控制到车规</a></li>
+          <li><a href="#domestic">国产厂商：集成度与专用化</a></li>
+          <li><a href="#matrix">按场景选型</a></li>
+          <li><a href="#pitfalls">工程落地常见坑</a></li>
+        </ol>
+      </div>
+
+      <p>「选哪颗 MCU」几乎决定了电机项目的成本结构、开发周期和上限。但选型并不是比谁的主频高——FOC 的实时环路、电流采样时序、集成度与生态，往往比跑分更重要。本文按五个维度拆解，并给出 2026 年可落地的厂商地图。</p>
+
+      <h2 id="criteria">一、选型先看五个维度</h2>
+      <h3>1. 算力与实时性</h3>
+      <p>FOC 电流环通常跑在 10–20kHz，要求每次中断在几十微秒内完成 Clarke/Park 变换、PI 调节与 SVPWM 更新。Cortex-M0 可以跑风机类简单 FOC，但要做弱磁、观测器或双电机，M4/M33 甚至 M7 更稳妥。</p>
+      <h3>2. 采样链路</h3>
+      <p>看三件事：ADC 采样率与分辨率、是否支持与 PWM 同步的注入采样、以及运放/比较器是否集成。Infineon PSOC Control C3 的 SAR ADC 标称最高 12MSPS，就是为高频 FOC 采样准备的。</p>
+      <h3>3. PWM 与功率级接口</h3>
+      <p>互补 PWM、可编程死区、故障刹车是基础。高压或高频应用还要看高分辨率 PWM：国民技术 N32H 系列提供 100ps 级分辨率，可直接驱动 SiC/GaN。</p>
+      <h3>4. 集成度</h3>
+      <p>家电与电动工具追求单芯片：MCU + 预驱 + 功率级 + 保护。工业与机器人则更看重接口：编码器、CAN-FD、EtherCAT、多轴同步。</p>
+      <h3>5. 生态与功能安全</h3>
+      <p>SDK、图形化配置工具、参考板、观测器算法库，直接决定项目能否在几周内转起来。汽车项目还必须确认 ISO 26262 等级与安全文档。</p>
+
+      <h2 id="global">二、国际厂商：从实时控制到车规</h2>
+      <h3>TI：C2000 的实时控制护城河</h3>
+      <p>TI 在 2025 年推出 F28E120SC / F28E120SB，官方称相较上一代单电机与 PFC 用 C2000 MCU 算力提升约 30%，并配套 InstaSPIN FOC 算法，目标是把高端电机控制下放到家电与电动工具。低成本路线则是 MSPM0 + DRV 驱动器的 FOC 参考方案，适合快速验证。</p>
+      <h3>ST：STM32G4 + MCSDK 的组合拳</h3>
+      <p>STM32G4 系列（170MHz Cortex-M4、数学加速器、高分辨率定时器）是 ST 电机控制的主力。X-CUBE-MCSDK 6.x 已覆盖 C0/G0/G4/H5 等系列，提供双电机控制、图形化配置与高灵敏度无感观测器，生态成熟度高。</p>
+      <h3>Infineon：模拟与功率的协同</h3>
+      <p>PSOC Control C3 基于 Cortex-M33，集成最高 12MSPS SAR ADC 与 CORDIC 加速器，并可与 CoolGaN 功率器件组合；C1 系列则用 Cortex-M0 打高性价比市场，配套 ModusToolbox Motor Suite。C3 家族还扩展出面向多电机与安全场景的 PSC3M/P6。</p>
+      <h3>Renesas / NXP / Microchip</h3>
+      <p>Renesas RA4T1（Cortex-M33）把高频注入（HFI）无感 FOC 作为电动工具场景的卖点；NXP S32M276 用 Cortex-M7 + 模拟集成切入车规 PMSM/BLDC；Microchip 的 dsPIC33C / PIC32MK 则以 DSP 内核与成熟的 MCHV 开发板服务工业与电源客户。</p>
+
+      <h2 id="domestic">三、国产厂商：集成度与专用化</h2>
+      <h3>峰岹 Fortior：电机专用核</h3>
+      <p>峰岹的差异化在于「电机控制引擎」。其 FU75xx 系列采用 32 位 RISC-V 双核 + 第二代 ME 电机控制引擎（ME2），面向工业伺服与机器人关节；FT8171Q 是集成预驱的三相 ASIC，支持有感 SVPWM 与无感 FOC；FU656x 则面向高速 BLDC（吸尘器、风筒、电动工具）。</p>
+      <h3>极海 Geehy：宽压电机 MCU</h3>
+      <p>G32F031 是 G32F0 电机控制平台的首款产品：64MHz、1.8–5.5V 宽压、64KB Flash / 8KB SRAM，内置 DIV/MULT/CRC 加速单元，支持有感/无感 FOC，明显瞄准家电与电动工具的成本敏感市场。</p>
+      <h3>国民技术：从电控到「电控+」</h3>
+      <p>N32G033 用 Cortex-M0 64MHz、64KB Flash / 6KB SRAM 做高集成电控，强调「+显示、+弱主控、+电源、+安全」的多场景覆盖。更高端的 N32H 系列基于 Cortex-M4/M7，主频 200–600MHz，支持 100ps 高分辨率 PWM 与端侧轻量 ML，面向伺服与机器人。</p>
+      <h3>灵动 / 兆易创新</h3>
+      <p>灵动 MM32SPIN 家族覆盖专用 MCU、预驱集成 SoC、驱动集成 SoC 三种形态；兆易创新 GD32H75E 则把 EtherCAT IP、PHY 与编码器接口集成进单芯片，官方称可减少 50%–70% 板级 BOM、缩减 40%–60% PCB 尺寸，直指人形机器人与多轴运动控制。</p>
+
+      <h2 id="matrix">四、按场景选型</h2>
+      <div class="table-scroll">
+        <table class="compare">
+          <thead>
+            <tr><th>场景</th><th>优先形态</th><th>推荐方向</th><th>关键指标</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>家电 / 风机</td><td>单芯片 SoC</td><td>极海 G32F0、灵动 MM32SPIN、峰岹 ASIC</td><td>BOM、噪声、认证</td></tr>
+            <tr><td>电动工具</td><td>MCU + 预驱</td><td>Renesas RA4T1（HFI）、峰岹 FU656x</td><td>启动扭矩、高速、温升</td></tr>
+            <tr><td>工业伺服</td><td>M4/M7 + 编码器</td><td>ST STM32G4、TI C2000、峰岹 FU75xx</td><td>环路频率、抖动、EtherCAT</td></tr>
+            <tr><td>机器人关节</td><td>双核 + 一体化</td><td>峰岹 FU75xx、GD32H75E、moteus 方案</td><td>双编码器、力控带宽、体积</td></tr>
+            <tr><td>汽车</td><td>车规 MCU</td><td>NXP S32M276、Infineon PSOC Control C3</td><td>ISO 26262、AEC-Q100</td></tr>
+            <tr><td>教学 / 原型</td><td>开源生态</td><td>SimpleFOC + STM32/ESP32</td><td>上手速度、文档</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="pitfalls">五、工程落地常见坑</h2>
+      <ul>
+        <li><strong>电流采样拓扑没想清楚：</strong>单电阻方案成本低，但低速区存在盲区；三电阻精度高但需要更多运放。采样窗口必须与 PWM 中心对齐。</li>
+        <li><strong>ADC 与 PWM 不同步：</strong>异步采样会把开关噪声采进电流环，表现为转矩脉动与噪声。优先使用定时器触发的注入采样。</li>
+        <li><strong>死区设置拍脑袋：</strong>死区太小会直通炸管，太大则低调制比时波形畸变。应按功率器件与驱动电阻实测确定。</li>
+        <li><strong>观测器参数不随温度补偿：</strong>电阻随温度漂移会直接影响低速观测精度，量产前要做温漂标定。</li>
+        <li><strong>忽略 EMC 与布局：</strong>功率环路面积、采样地回流、栅极驱动走线，往往比算法更决定成败。</li>
+      </ul>
+
+      <div class="callout">选型建议：先用参考板把算法跑通，再根据量产成本收敛芯片。不要为了「以后可能用到」的高算力提前买单，也不要为了省几毛钱选没有生态支撑的型号。</div>
+
+      <p>电机控制没有「最好」的 MCU，只有最匹配场景的组合。把算力、采样、集成度、生态与安全五件事按项目权重排序，选型就会从玄学变成工程题。</p>
+
+      <h3>参考来源</h3>
+      <ul>
+        <li><a href="https://www.ti.com/en-us/about-ti/newsroom/news-releases/2025/ti-unlocks-premium-motor-control-in-everyday-applications-with-ultra-low-cost-real-time-mcus" target="_blank" rel="noopener">TI：超低成本 C2000 实时 MCU 新闻稿</a></li>
+        <li><a href="https://www.st.com/resource/en/data_brief/x-cube-mcsdk.pdf" target="_blank" rel="noopener">ST：X-CUBE-MCSDK 数据简报</a></li>
+        <li><a href="https://www.infineon.cn/assets/row/public/documents/30/59/create-reliable-power-efficient-and-safe-home-appliance-designs-with-a-psoc-control-c3-and-coolgan-solution.pdf" target="_blank" rel="noopener">Infineon：PSOC Control C3 + CoolGaN 方案</a></li>
+        <li><a href="https://www.fortiortech.com/en/news/detail/41" target="_blank" rel="noopener">峰岹：FU75xx 双核电机 MCU</a></li>
+        <li><a href="https://www.eet-china.com/info/75052.html" target="_blank" rel="noopener">极海 G32F031 新品报道</a></li>
+        <li><a href="https://www.nationstech.com/about/news/product/4732.html" target="_blank" rel="noopener">国民技术 N32H 系列介绍</a></li>
+        <li><a href="https://www.gigadevice.com.cn/about/blog/humanoid-robot-evolution-marathon-gd32-mcu-motion-control" target="_blank" rel="noopener">兆易创新 GD32H75E 与运动控制</a></li>
+      </ul>
+    </article>
+
+    <nav class="article-nav container">
+      <a href="../topics/motor-control.html">← 专题主页</a>
+      <a class="next" href="open-source-motor-control.html">下一篇：开源方案全景 →</a>
+    </nav>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>© <span id="year">2026</span> ByteNotes · 用代码记录思考</span>
+      <div class="footer-links"><a href="../index.html">首页</a><a href="../topics/motor-control.html">电机控制</a></div>
+    </div>
+  </footer>
+  <script src="../assets/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>灵巧手专题 · 技术路线、代表产品与触觉方案 · ByteNotes</title>
+  <meta name="description" content="灵巧手专题：对比全直驱、腱绳、连杆与混驱路线，梳理因时、兆威、傲意、强脑、星动纪元、帕西尼、Tesla Optimus 等代表产品，以及触觉传感与成本趋势。" />
+  <link rel="stylesheet" href="../assets/style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="../index.html"><span class="brand-mark">&gt;_</span><span>ByteNotes</span></a>
+      <nav class="nav">
+        <a href="../index.html">首页</a>
+        <a class="nav-link-hide" href="../index.html#posts">文章</a>
+        <a class="nav-link-hide" href="motor-control.html">电机控制</a>
+        <a class="active" href="dexterous-hand.html">灵巧手</a>
+        <a class="nav-cta" href="../index.html#posts">全部文章</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hub-hero container">
+      <span class="hero-eyebrow"><span class="dot"></span>专题 · Dexterous Hand 2026</span>
+      <h1>灵巧手：机器人操作的<br />「最后一厘米」</h1>
+      <p class="lead">当人形机器人开始量产，灵巧手从「附属配件」变成独立赛道。这个专题梳理三条驱动路线的取舍、代表产品的真实参数，以及触觉、传动与成本正在发生的变化。</p>
+      <div class="hero-stats">
+        <div><div class="num">4</div><div class="label">驱动路线</div></div>
+        <div><div class="num">12+</div><div class="label">代表产品</div></div>
+        <div><div class="num">6</div><div class="label">触觉技术路径</div></div>
+      </div>
+    </section>
+
+    <section class="section container" id="routes">
+      <div class="section-head">
+        <h2>路线之争：没有标准答案</h2>
+        <span class="sub">直驱 / 腱绳 / 连杆 / 混驱</span>
+      </div>
+      <div class="route-grid">
+        <div class="route-card">
+          <span class="badge">DIRECT DRIVE</span>
+          <h3>全直驱</h3>
+          <p>每个关节由独立电机 + 减速器直接驱动，电机通常布置在指节或手掌内。</p>
+          <ul>
+            <li>优点：精度高、响应快、控制模型简单</li>
+            <li>短板：成本高、手指粗壮、散热与重量压力大</li>
+            <li>代表：兆威 ZWHAND B20、星动纪元 XHAND1 PRO</li>
+          </ul>
+        </div>
+        <div class="route-card">
+          <span class="badge">TENDON</span>
+          <h3>腱绳驱动</h3>
+          <p>电机集中在前臂或手腕，通过绳索牵引手指关节，手指内部不放电机。</p>
+          <ul>
+            <li>优点：手指纤细、拟人度高、可把电机移出碰撞区</li>
+            <li>短板：腱绳蠕变与摩擦、刚度较低、维护复杂</li>
+            <li>代表：Tesla Optimus Gen3、Shadow Hand、章鱼动力 OctoH-Hand</li>
+          </ul>
+        </div>
+        <div class="route-card">
+          <span class="badge">LINKAGE</span>
+          <h3>连杆驱动</h3>
+          <p>电机靠近手指布置，通过平行连杆或推杆把动力传到关节。</p>
+          <ul>
+            <li>优点：刚性好、抓握力大、结构可靠</li>
+            <li>短板：体积偏大、自由度扩展受限、动作拟人度一般</li>
+            <li>代表：因时 RH56F2、部分工业夹爪式灵巧手</li>
+          </ul>
+        </div>
+      </div>
+      <div class="callout" style="max-width: 900px;">现实中很少有「纯路线」。特斯拉把电机全部放到前臂，但仍用「行星齿轮 + 微型丝杠 + 腱绳」三级传动；章鱼动力则是腱绳 + 小臂电机直驱的混合方案。路线只是起点，传动链的每一级都在决定成本、效率与可靠性。</div>
+    </section>
+
+    <section class="section container" id="products">
+      <div class="section-head">
+        <h2>代表产品地图</h2>
+        <span class="sub">2025–2026 公开信息</span>
+      </div>
+      <div class="table-scroll">
+        <table class="compare">
+          <thead>
+            <tr><th>产品</th><th>路线</th><th>自由度</th><th>公开亮点</th><th>典型场景</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>因时 RH56 / RH5DG2</td>
+              <td>连杆 / 微型电缸</td>
+              <td><span class="mono">6–13 主动</span></td>
+              <td>RH56H1 主打小尺寸；RH5DG2 为 13 主动自由度、18 关节，指尖重复定位精度 ±0.2mm；2025 年交付突破 1 万台。</td>
+              <td>人形机器人、科研、假肢</td>
+            </tr>
+            <tr>
+              <td>兆威 ZWHAND B20</td>
+              <td>全直驱</td>
+              <td><span class="mono">20 主动</span></td>
+              <td>负载 5kg，力觉感知阈值 ±0.1N，采用 8mm 微型行星减速器与自研微型传动。</td>
+              <td>工业抓取、人形机器人</td>
+            </tr>
+            <tr>
+              <td>傲意 ROHAND / ROH-Lite</td>
+              <td>连杆 / 欠驱动</td>
+              <td><span class="mono">6 主动 / 11 关节</span></td>
+              <td>内置 6 个电机与驱动器，UART / RS485 / CAN 接口，提供 ROS/ROS2 SDK；ROH-Lite 重 480g、负载 5kg。</td>
+              <td>教育科研、服务机器人</td>
+            </tr>
+            <tr>
+              <td>强脑 Revo / 仿生手</td>
+              <td>连杆 / 仿生</td>
+              <td><span class="mono">多型号</span></td>
+              <td>脑机接口与肌电信号识别运动意图；Revo1 基础版公开报价约 3.5 万元级别。</td>
+              <td>假肢、康复、交互</td>
+            </tr>
+            <tr>
+              <td>星动纪元 XHAND1 / PRO</td>
+              <td>全直驱</td>
+              <td><span class="mono">12 / 21 主动</span></td>
+              <td>XHAND1 抓握力 80N、可提起 25kg，指端触觉阵列 &gt;100 点，支持反驱；PRO 版升级为 21 主动自由度全直驱。</td>
+              <td>具身智能研究、工业操作</td>
+            </tr>
+            <tr>
+              <td>帕西尼 GMH18</td>
+              <td>多指灵巧手</td>
+              <td><span class="mono">18</span></td>
+              <td>多维触觉 + AI 视觉双模态，GEN3 ITPU 传感器覆盖指甲、指尖、指腹与手掌，支持相机模块化扩展。</td>
+              <td>数据采集、精细操作</td>
+            </tr>
+            <tr>
+              <td>章鱼动力 OctoH-Hand</td>
+              <td>腱绳 + 直驱混驱</td>
+              <td><span class="mono">23 主动</span></td>
+              <td>超过 1900 个触觉传感单元，搭配外骨骼数采手套，强调「数采—孪生—闭环」。</td>
+              <td>具身数据采集、复杂操作</td>
+            </tr>
+            <tr>
+              <td>Tesla Optimus Gen3</td>
+              <td>腱绳（前臂集中驱动）</td>
+              <td><span class="mono">22（17 主动 + 5 被动）</span></td>
+              <td>25 个执行器全部位于前臂；传动升级为行星齿轮 + 微型丝杠 + 腱绳，产业链信息称总效率由 40%–60% 提升至 80% 以上。</td>
+              <td>人形机器人量产</td>
+            </tr>
+            <tr>
+              <td>Shadow Hand</td>
+              <td>腱绳</td>
+              <td><span class="mono">24 关节</span></td>
+              <td>长期作为研究基准，拟人度高，但价格昂贵、封闭性强。</td>
+              <td>学术研究、遥操作</td>
+            </tr>
+            <tr>
+              <td>CRAFT / LEAP</td>
+              <td>腱绳 / 直驱</td>
+              <td><span class="mono">15 主动 + 5 被动</span></td>
+              <td>CRAFT 采用硬软混合与滚动接触关节，成本低于 600 美元、重 800g，覆盖 Feix 33 种抓握；LEAP 是低成本直驱研究平台。</td>
+              <td>机器人学习、开源研究</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p style="color: var(--muted); font-size: 13.5px; margin-top: 14px;">注：自由度口径（主动 / 总自由度 / 关节数）各厂商定义不同，表中按公开资料标注，具体以产品规格书为准。</p>
+    </section>
+
+    <section class="section container" id="parts">
+      <div class="section-head">
+        <h2>核心部件拆解</h2>
+        <span class="sub">驱动、减速、传动、传感、控制</span>
+      </div>
+      <div class="landscape-grid">
+        <div class="landscape-card">
+          <div class="icon">M</div>
+          <h3>驱动：空心杯是主流</h3>
+          <p>空心杯电机、无刷直流电机、无框力矩电机都有应用。空心杯凭借体积小、响应快成为当前主流；高自由度直驱方案则更倾向无框电机以节省空间。</p>
+          <div class="chips"><span class="chip">空心杯</span><span class="chip">无刷</span><span class="chip">无框力矩</span></div>
+        </div>
+        <div class="landscape-card">
+          <div class="icon">G</div>
+          <h3>减速：行星为主，谐波补充</h3>
+          <p>行星减速器是主流选择，兆威把 8mm 微型行星减速器作为核心卖点；谐波减速器则用于对背隙与精度要求更高的关节。</p>
+          <div class="chips"><span class="chip">行星</span><span class="chip">谐波</span><span class="chip">微型化</span></div>
+        </div>
+        <div class="landscape-card">
+          <div class="icon">S</div>
+          <h3>传动：丝杠 + 腱绳</h3>
+          <p>非直驱方案常见「旋转→直线」的微型丝杠或蜗轮蜗杆，再用腱绳或连杆把力送到关节。微型滚珠丝杠 + 腱绳是当前主流组合。</p>
+          <div class="chips"><span class="chip">微型丝杠</span><span class="chip">腱绳</span><span class="chip">连杆</span></div>
+        </div>
+        <div class="landscape-card">
+          <div class="icon">T</div>
+          <h3>传感：触觉成为分水岭</h3>
+          <p>指尖力、关节角度、温度与多维触觉正在成为标配。高分辨率触觉阵列从「有没有」进入「覆盖多少面积、分辨率多高」的竞争。</p>
+          <div class="chips"><span class="chip">多维触觉</span><span class="chip">力觉</span><span class="chip">角度</span></div>
+        </div>
+        <div class="landscape-card">
+          <div class="icon">C</div>
+          <h3>控制：力控与数据闭环</h3>
+          <p>腱绳张力控制、阻抗/导纳控制、反驱与力位混合是核心。数据采集（遥操作、外骨骼手套）决定后续模仿学习与强化学习的效果。</p>
+          <div class="chips"><span class="chip blue">力控</span><span class="chip blue">遥操作</span><span class="chip blue">Sim2Real</span></div>
+        </div>
+        <div class="landscape-card">
+          <div class="icon">R</div>
+          <h3>可靠性与可维修</h3>
+          <p>腱绳蠕变、关节磨损、碰撞损坏是量产后的主要售后来源。模块化手指、可快换关节、滚动接触关节等设计，正在成为工程重点。</p>
+          <div class="chips"><span class="chip">模块化</span><span class="chip">快换</span><span class="chip">寿命测试</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section container" id="tactile">
+      <div class="section-head">
+        <h2>触觉：六条技术路径</h2>
+        <span class="sub">从压阻到电磁</span>
+      </div>
+      <div class="table-scroll">
+        <table class="compare">
+          <thead>
+            <tr><th>路径</th><th>原理与特点</th><th>产业化状态</th><th>代表</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>压阻式</td><td>受力改变电阻，结构简单、成本低、易做大面积阵列。</td><td>最成熟，已规模上车</td><td>福莱新材等</td></tr>
+            <tr><td>电容式</td><td>灵敏度高、响应快，易受电磁干扰与温漂影响。</td><td>消费电子经验可迁移</td><td>多家触觉厂商</td></tr>
+            <tr><td>压电式</td><td>擅长动态力与振动检测，不适合静态力保持。</td><td>特定场景应用</td><td>—</td></tr>
+            <tr><td>光学 / 视触觉</td><td>相机 + 弹性体，可重建接触形状，分辨率高但体积大。</td><td>研究与小批量</td><td>GelSight 类方案</td></tr>
+            <tr><td>摩擦电式</td><td>自供电、材料柔韧，信号处理复杂。</td><td>早期探索</td><td>—</td></tr>
+            <tr><td>电磁式</td><td>多维力感知、抗干扰强，结构与标定复杂。</td><td>快速推进</td><td>帕西尼 ITPU / GEN4 FUSE</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>分辨率的上限正在被刷新：北京大学与北京通用人工智能研究院的 F-TAC Hand 在手掌约 70% 面积铺设高分辨率触觉传感器，空间分辨率达到 0.1mm。当触觉从「指尖一个点」走向「全手曲面覆盖」，灵巧手的操作策略也会从「盲抓」转向「触觉闭环」。</p>
+    </section>
+
+    <section class="section container" id="cost">
+      <div class="section-head">
+        <h2>成本与量产</h2>
+        <span class="sub">从百万元到万元以内</span>
+      </div>
+      <div class="landscape-grid">
+        <div class="landscape-card">
+          <div class="icon">¥</div>
+          <h3>价格带已经拉开</h3>
+          <p>因时在售灵巧手价格约 1 万–5 万元；智元 Omni Hand 灵动款无触觉版约 1.48 万元；强脑 Revo1 基础版约 3.5 万元；部分入门产品已低于 6000 元。</p>
+          <div class="chips"><span class="chip">6000 元起</span><span class="chip">1–5 万元</span></div>
+        </div>
+        <div class="landscape-card">
+          <div class="icon">↓</div>
+          <h3>降本来自核心件</h3>
+          <p>触觉传感器从单片超 10 万元降到最低 199 元；单指驱动成本从进口 200 元降到 120 元；行星滚柱丝杠精度做到 0.003mm，可降低约 20% 成本。</p>
+          <div class="chips"><span class="chip">传感器</span><span class="chip">微型电机</span><span class="chip">丝杠</span></div>
+        </div>
+        <div class="landscape-card">
+          <div class="icon">⚙</div>
+          <h3>量产能力分化</h3>
+          <p>因时 2025 年灵巧手交付突破 1 万台、微型伺服电缸年产能 50 万台；星尘智能等整机厂已实现千台级交付。能否稳定量产，正成为供应商的分水岭。</p>
+          <div class="chips"><span class="chip">万台交付</span><span class="chip">产能</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section container" id="trends">
+      <div class="section-head">
+        <h2>2026 技术趋势</h2>
+        <span class="sub">五条主线</span>
+      </div>
+      <div class="trend-grid">
+        <div class="trend-card">
+          <span class="num">TREND 01</span>
+          <h3>自由度继续上探</h3>
+          <p>主流产品从 6 自由度向 12、18、20+ 演进。特斯拉 Gen3 做到 22 自由度（17 主动 + 5 被动），星动纪元 XHAND1 PRO 达到 21 主动自由度。</p>
+        </div>
+        <div class="trend-card">
+          <span class="num">TREND 02</span>
+          <h3>直驱与「丝杠 + 腱绳」对垒</h3>
+          <p>兆威选择 20 自由度全直驱；特斯拉则把 25 个执行器集中到前臂，用行星齿轮 + 微型丝杠 + 腱绳提升效率。两条路线在成本、体积与可靠性上各有代价。</p>
+        </div>
+        <div class="trend-card">
+          <span class="num">TREND 03</span>
+          <h3>触觉从指尖走向全手</h3>
+          <p>帕西尼 GMH18 覆盖指甲、指尖、指腹与手掌；F-TAC Hand 实现 0.1mm 级空间分辨率。触觉覆盖面积与分辨率正在成为产品分层依据。</p>
+        </div>
+        <div class="trend-card">
+          <span class="num">TREND 04</span>
+          <h3>数据采集成为核心卖点</h3>
+          <p>章鱼动力搭配外骨骼数采手套，把人类手部运动与触觉数据直接映射到灵巧手。硬件不再只卖「手」，而是卖「可持续产生数据的入口」。</p>
+        </div>
+        <div class="trend-card">
+          <span class="num">TREND 05</span>
+          <h3>成本下探与模块化</h3>
+          <p>入门产品跌破 6000 元，核心件国产化持续推进。模块化手指、快换关节与可维修设计，决定量产后的售后成本。</p>
+        </div>
+        <div class="trend-card">
+          <span class="num">TREND 06</span>
+          <h3>硬软混合与被动顺应</h3>
+          <p>CRAFT 等研究手把柔性材料放在关节、刚性材料留在指节，用滚动接触关节吸收冲击。这种「软在该软的地方」的思路，正在影响量产结构设计。</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section container" id="reading">
+      <div class="section-head">
+        <h2>深度阅读</h2>
+        <span class="sub">3 篇长文</span>
+      </div>
+      <div class="post-grid">
+        <a class="post-card" data-tags="hand" href="../posts/dexterous-hand-tech-routes.html">
+          <span class="tag">Tech Routes</span>
+          <h3>灵巧手四条技术路线深度对比</h3>
+          <p>直驱、腱绳、连杆、混驱的传动链、成本结构与可靠性取舍。</p>
+          <div class="meta"><span>13 min</span><span>路线</span></div>
+        </a>
+        <a class="post-card" data-tags="hand" href="../posts/dexterous-hand-products-2026.html">
+          <span class="tag">Products</span>
+          <h3>2026 灵巧手产品与厂商全景</h3>
+          <p>因时、兆威、傲意、强脑、星动纪元、帕西尼与 Tesla、Shadow 的参数对比。</p>
+          <div class="meta"><span>14 min</span><span>产品</span></div>
+        </a>
+        <a class="post-card" data-tags="hand" href="../posts/dexterous-hand-tactile-control.html">
+          <span class="tag">Tactile</span>
+          <h3>触觉与操控：灵巧手的下半场</h3>
+          <p>六条触觉路线、力控闭环、数据采集与 Sim2Real 的工程实践。</p>
+          <div class="meta"><span>12 min</span><span>触觉</span></div>
+        </a>
+      </div>
+    </section>
+
+    <section class="section container">
+      <div class="about">
+        <div>
+          <h2>选型速查</h2>
+          <p>科研与算法验证优先开源/低成本平台（LEAP、CRAFT）；工业抓取看负载与重复精度（兆威 B20、因时 RH5DG2）；人形整机看自由度、重量与数据闭环（星动 XHAND、Tesla Gen3）；假肢与康复看肌电/脑机接口（强脑）；精细操作必须把触觉覆盖与力控带宽纳入评估。</p>
+        </div>
+        <a class="btn" href="../index.html#posts">回到文章列表</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>© <span id="year">2026</span> ByteNotes · 用代码记录思考</span>
+      <div class="footer-links">
+        <a href="../index.html">首页</a>
+        <a href="../index.html#posts">文章</a>
+        <a href="motor-control.html">电机控制</a>
+        <a href="dexterous-hand.html">灵巧手</a>
+      </div>
+    </div>
+  </footer>
+  <script src="../assets/app.js"></script>
+</body>
+</html>
