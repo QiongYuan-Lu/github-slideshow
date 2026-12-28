@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>用 CSS Grid 构建真正自适应的卡片布局 · ByteNotes</title>
+  <meta name="description" content="从 auto-fit 与 minmax 讲到 subgrid，用 CSS Grid 构建无需媒体查询的响应式卡片布局。" />
+  <link rel="stylesheet" href="../assets/style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="../index.html"><span class="brand-mark">&gt;_</span><span>ByteNotes</span></a>
+      <nav class="nav">
+        <a href="../index.html">首页</a>
+        <a href="../index.html#posts">文章</a>
+        <a class="nav-cta" href="../index.html#posts">全部文章</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="article-hero container">
+      <a class="back-link" href="../index.html#posts">← 返回文章列表</a>
+      <span class="tag">CSS</span>
+      <h1>用 CSS Grid 构建真正自适应的卡片布局</h1>
+      <div class="article-meta">
+        <span>2026-11-28</span>
+        <span>8 分钟阅读</span>
+        <span>ByteNotes 编辑部</span>
+      </div>
+    </div>
+
+    <article class="article-body container">
+      <p>大多数「响应式卡片布局」其实是三套媒体查询拼接出来的：手机一列、平板两列、桌面三列。这种写法能跑，但脆弱——一旦容器宽度变化（比如侧边栏展开），断点就失效了。</p>
+      <p>CSS Grid 提供了一种更优雅的解法：让网格自己决定列数。</p>
+
+      <h2>核心：auto-fit + minmax</h2>
+      <p>只需要一行声明，就能得到「尽可能多、但每列不小于 280px」的布局：</p>
+      <pre><code>.cards {
+  display: grid;
+  gap: 22px;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+}</code></pre>
+      <p>解读一下这行代码：</p>
+      <ul>
+        <li><code>repeat()</code> 负责生成重复的列轨道；</li>
+        <li><code>auto-fit</code> 让浏览器根据容器宽度自动决定列数；</li>
+        <li><code>minmax(280px, 1fr)</code> 保证每列至少 280px，剩余空间平均分配。</li>
+      </ul>
+
+      <div class="callout">auto-fit 会「收缩」空轨道，auto-fill 则会保留空轨道。卡片布局通常用 auto-fit，能让卡片占满整行。</div>
+
+      <h2>让卡片内部也对齐</h2>
+      <p>外层网格解决了排布，但卡片内部的高度不一致依然难看。用 <code>subgrid</code> 可以让标题、描述、按钮在跨卡片之间对齐：</p>
+      <pre><code>.cards {
+  grid-template-rows: auto auto auto;
+}
+
+.card {
+  display: grid;
+  grid-row: span 3;
+  grid-template-rows: subgrid;
+}</code></pre>
+      <p><code>subgrid</code> 已在主流浏览器稳定支持。它会继承父网格的行轨道，让三张卡片的标题、描述、底部按钮分别处在同一水平线上。</p>
+
+      <h2>配合容器查询，彻底摆脱视口</h2>
+      <p>如果卡片会被放进侧栏、弹窗等不同宽度的容器，视口媒体查询就不够用了。容器查询（Container Queries）让样式基于「父容器」而不是「浏览器窗口」：</p>
+      <pre><code>.card-wrapper {
+  container-type: inline-size;
+}
+
+@container (min-width: 520px) {
+  .card { display: flex; gap: 20px; }
+}</code></pre>
+      <p>这样同一张卡片组件，在大容器里横向排布，在小容器里自动变成纵向——组件真正实现了「自包含」的响应式。</p>
+
+      <h2>小结</h2>
+      <p>与其维护一堆断点，不如把决定权交给浏览器：<code>auto-fit</code> 处理列数，<code>subgrid</code> 处理对齐，容器查询处理组件级自适应。三者组合，才是「真正自适应」的卡片布局。</p>
+    </article>
+
+    <nav class="article-nav container">
+      <a href="../index.html#posts">← 返回文章列表</a>
+      <a class="next" href="typescript-tips.html">下一篇：5 个实用的 TS 技巧 →</a>
+    </nav>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>© <span id="year">2026</span> ByteNotes · 用代码记录思考</span>
+      <div class="footer-links"><a href="../index.html">首页</a><a href="../index.html#posts">文章</a></div>
+    </div>
+  </footer>
+  <script src="../assets/app.js"></script>
+</body>
+</html>

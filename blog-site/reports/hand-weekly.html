@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="robots" content="noindex, nofollow" />
+<title>机器人灵巧手软件周报整理版 · 加密访问</title>
+<style>
+  :root {
+    --bg: #070a12;
+    --panel: #0d1424;
+    --line: rgba(148, 163, 184, 0.18);
+    --text: #e8eefb;
+    --muted: #94a6c4;
+    --accent: #4d8dff;
+    --accent-soft: rgba(77, 141, 255, 0.16);
+    --danger: #ff7a7a;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    background:
+      radial-gradient(900px 480px at 82% -10%, rgba(77, 141, 255, 0.16), transparent 60%),
+      radial-gradient(700px 420px at 0% 0%, rgba(56, 225, 198, 0.08), transparent 55%),
+      var(--bg);
+    color: var(--text);
+    font-family: "Inter", "PingFang SC", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  button { font-family: inherit; }
+  a { color: inherit; text-decoration: none; }
+
+  /* ---------- 锁屏 ---------- */
+  .lock-wrap {
+    min-height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 32px 20px;
+  }
+  .lock-card {
+    width: min(430px, 100%);
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    background: linear-gradient(160deg, rgba(20, 30, 52, 0.96), rgba(10, 15, 28, 0.96));
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45);
+    padding: 34px 32px 28px;
+    text-align: center;
+  }
+  .brand-line {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-size: 12px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .brand-line b { color: #fff; letter-spacing: 0.08em; }
+  .lock-badge {
+    width: 58px;
+    height: 58px;
+    margin: 24px auto 16px;
+    border-radius: 16px;
+    display: grid;
+    place-items: center;
+    background: var(--accent-soft);
+    border: 1px solid rgba(77, 141, 255, 0.35);
+  }
+  .lock-card h1 {
+    margin: 0 0 8px;
+    font-size: 23px;
+    line-height: 1.4;
+    letter-spacing: -0.01em;
+  }
+  .lock-card .sub {
+    margin: 0 0 22px;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.7;
+  }
+  .field { display: grid; gap: 10px; }
+  .field input {
+    width: 100%;
+    height: 48px;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: rgba(7, 10, 18, 0.7);
+    color: var(--text);
+    padding: 0 14px;
+    font-size: 16px;
+    letter-spacing: 0.18em;
+    outline: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+  .field input:focus {
+    border-color: rgba(77, 141, 255, 0.65);
+    box-shadow: 0 0 0 3px rgba(77, 141, 255, 0.16);
+  }
+  .btn-primary {
+    width: 100%;
+    height: 48px;
+    border: 0;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #4d8dff, #3b6fe0);
+    color: #fff;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: filter 0.2s ease, transform 0.2s ease;
+  }
+  .btn-primary:hover { filter: brightness(1.08); }
+  .btn-primary:active { transform: translateY(1px); }
+  .btn-primary:disabled { opacity: 0.6; cursor: wait; }
+  .msg {
+    min-height: 22px;
+    margin: 14px 0 0;
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+  .msg.error { color: var(--danger); }
+  .foot-note {
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+    font-size: 11.5px;
+    color: #6f809e;
+    line-height: 1.7;
+  }
+
+  /* ---------- 阅读器 ---------- */
+  #viewer[hidden] { display: none; }
+  .viewer-head {
+    position: fixed;
+    inset: 0 0 auto 0;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 0 18px;
+    background: rgba(7, 10, 18, 0.86);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line);
+    z-index: 30;
+  }
+  .viewer-title { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
+  .viewer-title strong {
+    font-size: 14px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .viewer-title span { color: var(--muted); font-size: 12px; white-space: nowrap; }
+  .viewer-tools { display: flex; align-items: center; gap: 8px; }
+  .counter {
+    font-family: "JetBrains Mono", Consolas, monospace;
+    font-size: 12.5px;
+    color: var(--muted);
+    padding: 0 6px;
+    white-space: nowrap;
+  }
+  .icon-btn {
+    height: 34px;
+    padding: 0 12px;
+    border-radius: 9px;
+    border: 1px solid var(--line);
+    background: rgba(255, 255, 255, 0.03);
+    color: var(--text);
+    font-size: 12.5px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: background 0.2s ease, border-color 0.2s ease;
+  }
+  .icon-btn:hover { background: rgba(255, 255, 255, 0.07); border-color: rgba(148, 163, 184, 0.36); }
+  .stage {
+    position: fixed;
+    inset: 56px 0 96px 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px 76px;
+    touch-action: pan-y;
+  }
+  .slide-img {
+    max-width: 100%;
+    max-height: 100%;
+    border-radius: 8px;
+    box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55);
+    background: #fff;
+    user-select: none;
+    -webkit-user-drag: none;
+  }
+  .nav-btn {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 1px solid var(--line);
+    background: rgba(13, 20, 36, 0.9);
+    color: var(--text);
+    font-size: 18px;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    transition: background 0.2s ease, opacity 0.2s ease;
+    z-index: 10;
+  }
+  .nav-btn:hover { background: rgba(77, 141, 255, 0.22); }
+  .nav-btn[disabled] { opacity: 0.28; cursor: default; }
+  .nav-prev { left: 16px; }
+  .nav-next { right: 16px; }
+  .thumbs {
+    position: fixed;
+    inset: auto 0 0 0;
+    height: 96px;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    padding: 10px 14px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    background: rgba(7, 10, 18, 0.92);
+    border-top: 1px solid var(--line);
+    scrollbar-width: thin;
+  }
+  .thumb {
+    flex: 0 0 auto;
+    width: 104px;
+    height: 62px;
+    padding: 0;
+    border-radius: 6px;
+    overflow: hidden;
+    border: 2px solid transparent;
+    background: #111;
+    cursor: pointer;
+    opacity: 0.55;
+    transition: opacity 0.2s ease, border-color 0.2s ease;
+  }
+  .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .thumb:hover { opacity: 0.85; }
+  .thumb.active { opacity: 1; border-color: var(--accent); }
+  .loading {
+    position: fixed;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    background: rgba(7, 10, 18, 0.75);
+    backdrop-filter: blur(4px);
+    z-index: 40;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .loading[hidden] { display: none; }
+  .spinner {
+    width: 30px;
+    height: 30px;
+    margin: 0 auto 14px;
+    border-radius: 50%;
+    border: 2px solid rgba(148, 163, 184, 0.2);
+    border-top-color: var(--accent);
+    animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  @media (max-width: 720px) {
+    .stage { padding: 12px 10px; inset: 52px 0 86px 0; }
+    .nav-btn { width: 38px; height: 38px; background: rgba(13, 20, 36, 0.72); }
+    .nav-prev { left: 6px; }
+    .nav-next { right: 6px; }
+    .viewer-head { height: 52px; padding: 0 12px; }
+    .viewer-title span { display: none; }
+    .thumbs { height: 86px; padding: 8px 10px; }
+    .thumb { width: 88px; height: 54px; }
+    .icon-btn span { display: none; }
+    .icon-btn { padding: 0 9px; }
+  }
+  @media print {
+    body { display: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="lock-wrap" id="lock">
+  <div class="lock-card">
+    <div class="brand-line"><b>TUOPU 拓普</b><span>· 软件组</span></div>
+    <div class="lock-badge" aria-hidden="true">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#8fb4ff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="4" y="10" width="16" height="11" rx="2.5"></rect>
+        <path d="M8 10V7a4 4 0 0 1 8 0v3"></path>
+        <circle cx="12" cy="15.5" r="1.2" fill="#8fb4ff" stroke="none"></circle>
+      </svg>
+    </div>
+    <h1>机器人灵巧手软件周报</h1>
+    <p class="sub">整理版 · 2026.09.01 – 2026.12.18 · 20 页<br />内部资料，需要密码访问</p>
+
+    <form class="field" id="unlock-form" autocomplete="off">
+      <input id="pw" type="password" inputmode="numeric" placeholder="请输入访问密码" aria-label="访问密码" required />
+      <button class="btn-primary" id="unlock-btn" type="submit">解锁查看</button>
+    </form>
+    <p class="msg" id="msg">请输入密码后解密查看</p>
+    <div class="foot-note">内容含内部测试数据与项目进展，请勿截图外传。<br />密码错误时无法解密任何页面内容。</div>
+  </div>
+</div>
+
+<div id="viewer" hidden>
+  <header class="viewer-head">
+    <div class="viewer-title">
+      <strong>机器人灵巧手软件周报</strong>
+      <span>整理版 · 软件组 · 2026.09–12</span>
+    </div>
+    <div class="viewer-tools">
+      <span class="counter" id="counter">1 / 20</span>
+      <button class="icon-btn" id="fullscreen-btn" type="button" title="全屏">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M8 21H5a2 2 0 0 1-2-2v-3M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+        <span>全屏</span>
+      </button>
+      <button class="icon-btn" id="lock-btn" type="button" title="锁定">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+        <span>锁定</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="stage" id="stage">
+    <button class="nav-btn nav-prev" id="prev-btn" type="button" aria-label="上一页">‹</button>
+    <img class="slide-img" id="slide" alt="第 1 页" draggable="false" />
+    <button class="nav-btn nav-next" id="next-btn" type="button" aria-label="下一页">›</button>
+  </main>
+
+  <div class="thumbs" id="thumbs" aria-label="页面缩略图"></div>
+
+  <div class="loading" id="loading" hidden>
+    <div>
+      <div class="spinner"></div>
+      <div id="loading-text">正在下载并解密…</div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var state = { urls: [], thumbUrls: [], index: 0, total: 0 };
+
+  var lockEl = document.getElementById('lock');
+  var viewerEl = document.getElementById('viewer');
+  var formEl = document.getElementById('unlock-form');
+  var pwEl = document.getElementById('pw');
+  var btnEl = document.getElementById('unlock-btn');
+  var msgEl = document.getElementById('msg');
+  var loadingEl = document.getElementById('loading');
+  var loadingTextEl = document.getElementById('loading-text');
+  var slideEl = document.getElementById('slide');
+  var counterEl = document.getElementById('counter');
+  var thumbsEl = document.getElementById('thumbs');
+  var prevBtn = document.getElementById('prev-btn');
+  var nextBtn = document.getElementById('next-btn');
+
+  function setMsg(text, isError) {
+    msgEl.textContent = text;
+    msgEl.className = 'msg' + (isError ? ' error' : '');
+  }
+
+  function b64ToBytes(b64) {
+    var bin = atob(b64);
+    var bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return bytes;
+  }
+
+  function toBlobUrl(b64, type) {
+    return URL.createObjectURL(new Blob([b64ToBytes(b64)], { type: type }));
+  }
+
+  async function deriveKey(password, salt, iterations) {
+    var baseKey = await crypto.subtle.importKey(
+      'raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveKey']
+    );
+    return crypto.subtle.deriveKey(
+      { name: 'PBKDF2', salt: salt, iterations: iterations, hash: 'SHA-256' },
+      baseKey,
+      { name: 'AES-GCM', length: 256 },
+      false,
+      ['decrypt']
+    );
+  }
+
+  async function unlock(password) {
+    var manifestRes = await fetch('hand-weekly/manifest.json', { cache: 'no-store' });
+    if (!manifestRes.ok) throw new Error('manifest');
+    var manifest = await manifestRes.json();
+
+    var dataRes = await fetch('hand-weekly/' + (manifest.file || 'data.bin'), { cache: 'no-store' });
+    if (!dataRes.ok) throw new Error('data');
+    var cipherBuf = await dataRes.arrayBuffer();
+
+    loadingTextEl.textContent = '正在解密…';
+    var key = await deriveKey(password, b64ToBytes(manifest.salt), manifest.iterations);
+    var plainBuf = await crypto.subtle.decrypt(
+      { name: 'AES-GCM', iv: b64ToBytes(manifest.iv) }, key, cipherBuf
+    );
+
+    var payload = JSON.parse(new TextDecoder().decode(plainBuf));
+    if (!payload.slides || !payload.slides.length) throw new Error('empty');
+
+    state.total = payload.slides.length;
+    state.urls = payload.slides.map(function (b64) { return toBlobUrl(b64, 'image/jpeg'); });
+    state.thumbUrls = (payload.thumbs || payload.slides).map(function (b64) {
+      return toBlobUrl(b64, 'image/jpeg');
+    });
+
+    buildThumbs();
+    lockEl.style.display = 'none';
+    viewerEl.hidden = false;
+    show(0);
+  }
+
+  function buildThumbs() {
+    var frag = document.createDocumentFragment();
+    for (var i = 0; i < state.total; i++) {
+      var b = document.createElement('button');
+      b.className = 'thumb';
+      b.type = 'button';
+      b.setAttribute('aria-label', '第 ' + (i + 1) + ' 页');
+      var img = document.createElement('img');
+      img.src = state.thumbUrls[i];
+      img.alt = '';
+      img.loading = 'lazy';
+      b.appendChild(img);
+      b.addEventListener('click', (function (n) {
+        return function () { show(n); };
+      })(i));
+      frag.appendChild(b);
+    }
+    thumbsEl.appendChild(frag);
+  }
+
+  function show(i) {
+    if (i < 0 || i >= state.total) return;
+    state.index = i;
+    slideEl.src = state.urls[i];
+    slideEl.alt = '第 ' + (i + 1) + ' 页';
+    counterEl.textContent = (i + 1) + ' / ' + state.total;
+    prevBtn.disabled = i === 0;
+    nextBtn.disabled = i === state.total - 1;
+
+    var thumbs = thumbsEl.children;
+    for (var k = 0; k < thumbs.length; k++) thumbs[k].classList.toggle('active', k === i);
+    if (thumbs[i]) {
+      thumbs[i].scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+    }
+
+    [i + 1, i - 1].forEach(function (n) {
+      if (n >= 0 && n < state.total) {
+        var pre = new Image();
+        pre.src = state.urls[n];
+      }
+    });
+  }
+
+  function lock() {
+    state.urls.forEach(function (u) { URL.revokeObjectURL(u); });
+    state.thumbUrls.forEach(function (u) { URL.revokeObjectURL(u); });
+    state.urls = [];
+    state.thumbUrls = [];
+    thumbsEl.innerHTML = '';
+    viewerEl.hidden = true;
+    lockEl.style.display = '';
+    pwEl.value = '';
+    setMsg('已锁定', false);
+    pwEl.focus();
+  }
+
+  formEl.addEventListener('submit', async function (e) {
+    e.preventDefault();
+    var pw = pwEl.value;
+    if (!pw) return;
+    btnEl.disabled = true;
+    btnEl.textContent = '解密中…';
+    setMsg('正在校验密码…', false);
+    loadingEl.hidden = false;
+    try {
+      await unlock(pw);
+      loadingEl.hidden = true;
+      setMsg('', false);
+    } catch (err) {
+      loadingEl.hidden = true;
+      setMsg('密码错误，或数据加载失败，请重试', true);
+      pwEl.select();
+    } finally {
+      btnEl.disabled = false;
+      btnEl.textContent = '解锁查看';
+    }
+  });
+
+  prevBtn.addEventListener('click', function () { show(state.index - 1); });
+  nextBtn.addEventListener('click', function () { show(state.index + 1); });
+
+  document.getElementById('lock-btn').addEventListener('click', lock);
+
+  document.getElementById('fullscreen-btn').addEventListener('click', function () {
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen().catch(function () {});
+    } else {
+      document.exitFullscreen();
+    }
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (viewerEl.hidden) return;
+    if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') {
+      e.preventDefault();
+      show(state.index + 1);
+    } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+      e.preventDefault();
+      show(state.index - 1);
+    } else if (e.key === 'Home') {
+      show(0);
+    } else if (e.key === 'End') {
+      show(state.total - 1);
+    }
+  });
+
+  var touchX = 0, touchY = 0;
+  document.getElementById('stage').addEventListener('touchstart', function (e) {
+    touchX = e.changedTouches[0].clientX;
+    touchY = e.changedTouches[0].clientY;
+  }, { passive: true });
+  document.getElementById('stage').addEventListener('touchend', function (e) {
+    var dx = e.changedTouches[0].clientX - touchX;
+    var dy = e.changedTouches[0].clientY - touchY;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) {
+      show(state.index + (dx < 0 ? 1 : -1));
+    }
+  }, { passive: true });
+
+  pwEl.focus();
+})();
+</script>
+</body>
+</html>
